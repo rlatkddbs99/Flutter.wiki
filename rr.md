@@ -146,7 +146,8 @@ class MoViePage extends GetView<MovieController> {
 
   Stream<List<MovieMessage>> streamMessages(){
     try{
-      final Stream<QuerySnapshot> snapshots = FirebaseFirestore.instance.collection('chatrooms/XeXVNgcrPflF18on7Dg8/messages').orderBy('sendDate').snapshots();
+      final Stream<QuerySnapshot> snapshots = FirebaseFirestore.instance.collection(
+'chatrooms/XeXVNgcrPflF18on7Dg8/messages').orderBy('sendDate').snapshots();
       return snapshots.map((querySnapshot){
         List<MovieMessage> messages = [];
         querySnapshot.docs.forEach((element) { 

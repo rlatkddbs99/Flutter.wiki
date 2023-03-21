@@ -44,3 +44,126 @@ class AuthController extends GetxController{
   
 }
 ```
+
+```
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:project1/model/movie_message.dart';
+
+
+import '../../controller/movie_controller.dart';
+import '../widget/logo.dart';
+import 'movieReply_page.dart';
+
+
+class MoViePage extends GetView<MovieController> {
+  const MoViePage({super.key});
+  static const String route = '/movie';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(centerTitle: true,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text("movie"),
+        leading: InkWell(child: Icon(Icons.arrow_back),onTap:(){
+          Navigator.pop(context);
+        }),
+        actions: [
+          InkWell(child: Icon(Icons.edit),onTap: () {
+            Get.toNamed("/edit");
+          },)
+        ],
+      ),
+     
+      backgroundColor: Color(0XffA5A9FF),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Logo(),
+            SizedBox(height: 50,),
+            
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+              
+                Container(
+                    width: 300,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      image: DecorationImage(
+                        fit: BoxFit.fill,
+                        image: AssetImage("assets/images/movie.jpeg"))
+                    ),
+                  ),
+                StreamBuilder<List<MovieMessage>>(
+                  stream: streamMessages(),
+                  builder: (context, asyncSnapshot) {
+                    if(!asyncSnapshot.hasData){
+                      return const Center(child: CircularProgressIndicator(),);
+                    }else if(asyncSnapshot.hasError){
+                      return const Center(child: CircularProgressIndicator(),);
+                    }else {
+                      List<MovieMessage> messages = asyncSnapshot.data!;
+                  return SizedBox(
+                    height: 400,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        Expanded(
+                            child: ListView.builder(
+                                itemCount: messages.length,
+                                itemBuilder: (context, index) {
+                                  return ListTile(
+                                    onTap: () {
+                                      Get.to(MovieReplyPage());
+                                    },
+                                    title: Text(messages[index].content),
+                                     subtitle: Text(messages[index].sendDate.toDate().toLocal().toString().substring(5,16)),
+                                    trailing: Icon(Icons.arrow_right),
+                                  );
+                                })),
+                                //controller.editWidget()
+                              ],
+                              
+                        ),
+                  );
+                    }
+                  },
+                ),
+                controller.editWidget(),
+              ],
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  Stream<List<MovieMessage>> streamMessages(){
+    try{
+      final Stream<QuerySnapshot> snapshots = FirebaseFirestore.instance.collection('chatrooms/XeXVNgcrPflF18on7Dg8/messages').orderBy('sendDate').snapshots();
+      return snapshots.map((querySnapshot){
+        List<MovieMessage> messages = [];
+        querySnapshot.docs.forEach((element) { 
+           messages.add(
+              MovieMessage.fromMap(
+                  id:element.id,
+                  map:element.data() as Map<String, dynamic>
+              )
+           );
+        });
+        return messages; 
+      }); 
+
+    }catch(ex){//오류 발생 처리
+      print("오류");
+    }
+    return Stream.error(Error);
+  }
+}
+```
